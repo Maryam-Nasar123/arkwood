@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ARKWOOD — Furniture Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#0d1410; --bg2:#111a14; --bg3:#162019;
+  --green:#2d5a3d; --gl:#3d7a52;
+  --acid:#b8f04a; --acid2:#8ab836;
+  --cream:#e8e0d0; --muted:#6b7c6e;
+  --border:rgba(255,255,255,.07); --red:#e05c3a;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--cream);overflow-x:hidden;cursor:none;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:.03;mix-blend-mode:overlay;}
+ 
+/* CURSOR */
+.cur{width:8px;height:8px;background:var(--acid);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;}
+.cur-ring{width:32px;height:32px;border:1px solid var(--acid);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;opacity:.5;transition:transform .3s cubic-bezier(.23,1,.32,1);}
+ 
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:24px 56px;transition:background .4s,padding .4s,border-color .4s;border-bottom:1px solid transparent;}
+nav.scrolled{background:rgba(13,20,16,.92);backdrop-filter:blur(16px);padding:16px 56px;border-bottom-color:var(--border);}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.12em;color:var(--cream);text-decoration:none;}
+.nav-logo span{color:var(--acid);}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{font-size:.72rem;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;}
+.nav-links a:hover{color:var(--acid);}
+.nav-cart-btn{display:flex;align-items:center;gap:10px;background:var(--green);border:none;cursor:none;padding:9px 20px;color:var(--cream);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;transition:background .3s;}
+.nav-cart-btn:hover{background:var(--gl);}
+.cart-bubble{width:18px;height:18px;border-radius:50%;background:var(--acid);color:var(--bg);font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;}
+ 
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-rows:1fr auto;position:relative;overflow:hidden;padding:160px 56px 80px;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,#1e3d28 0%,var(--bg) 65%);}
+.hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:80px 80px;}
+.hero-content{position:relative;z-index:2;max-width:780px;}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;background:rgba(184,240,74,.1);border:1px solid rgba(184,240,74,.2);padding:6px 16px;margin-bottom:36px;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--acid);opacity:0;transform:translateY(16px);animation:fup .7s .2s forwards;}
+.tag-dot{width:6px;height:6px;border-radius:50%;background:var(--acid);}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,9vw,9rem);line-height:.92;letter-spacing:.02em;color:var(--cream);margin-bottom:32px;opacity:0;transform:translateY(30px);animation:fup .9s .4s forwards;}
+.hero-title .line2{color:transparent;-webkit-text-stroke:1px var(--gl);}
+.hero-title .accent{color:var(--acid);}
+.hero-row{display:flex;align-items:flex-end;gap:60px;flex-wrap:wrap;opacity:0;transform:translateY(20px);animation:fup .8s .7s forwards;}
+.hero-desc{font-size:.88rem;font-weight:300;color:var(--muted);line-height:1.85;max-width:320px;}
+.hero-cta{display:flex;gap:16px;align-items:center;}
+.btn-acid{background:var(--acid);color:var(--bg);padding:14px 32px;font-size:.7rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;border:none;cursor:none;text-decoration:none;display:inline-block;transition:transform .2s,box-shadow .3s;}
+.btn-acid:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(184,240,74,.25);}
+.btn-outline{background:transparent;color:var(--cream);padding:13px 32px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--border);cursor:none;text-decoration:none;display:inline-block;transition:border-color .3s,color .3s;}
+.btn-outline:hover{border-color:var(--acid);color:var(--acid);}
+.hero-stats{display:flex;gap:48px;position:relative;z-index:2;padding-top:60px;border-top:1px solid var(--border);opacity:0;transform:translateY(16px);animation:fup .7s .9s forwards;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:.06em;color:var(--acid);line-height:1;}
+.stat-label{font-size:.68rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-top:4px;}
+.hero-img-float{position:absolute;right:56px;top:50%;transform:translateY(-50%);width:clamp(280px,36vw,520px);aspect-ratio:3/4;overflow:hidden;z-index:2;border:1px solid var(--border);box-shadow:-24px 24px 80px rgba(0,0,0,.5);opacity:0;animation:slideLeft .9s .5s cubic-bezier(.23,1,.32,1) forwards;}
+.hero-img-float img{width:100%;height:100%;object-fit:cover;}
+.hero-img-label{position:absolute;bottom:20px;left:20px;background:rgba(13,20,16,.8);backdrop-filter:blur(8px);padding:10px 16px;border-left:2px solid var(--acid);}
+.hero-img-label p{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--acid);}
+.hero-img-label span{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.08em;}
+ 
+/* MARQUEE */
+.mq-bar{background:var(--acid);overflow:hidden;padding:12px 0;position:relative;z-index:2;}
+.mq-inner{display:flex;animation:mq 16s linear infinite;white-space:nowrap;}
+.mq-item{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.12em;color:var(--bg);padding:0 32px;flex-shrink:0;}
+.mq-sep{color:var(--green);}
+ 
+/* SECTION */
+.sec{padding:100px 56px;}
+.sec-label{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--acid);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.sec-label::before{content:'';width:24px;height:1px;background:var(--acid);}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4vw,3.6rem);letter-spacing:.04em;color:var(--cream);line-height:1;}
+ 
+/* COLLECTIONS */
+.collections{background:var(--bg2);}
+.col-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:52px;}
+.col-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:280px 280px;gap:16px;}
+.col-card{position:relative;overflow:hidden;cursor:none;}
+.col-card:first-child{grid-row:span 2;}
+.col-card img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.23,1,.32,1),filter .5s;filter:brightness(.75) saturate(.8);}
+.col-card:hover img{transform:scale(1.07);filter:brightness(.6) saturate(.9);}
+.col-body{position:absolute;inset:0;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);}
+.col-cat{font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:var(--acid);margin-bottom:6px;}
+.col-name{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.06em;color:var(--cream);}
+.col-from{font-size:.75rem;color:rgba(255,255,255,.5);margin-top:2px;}
+.col-arrow{position:absolute;top:20px;right:20px;width:36px;height:36px;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:var(--cream);opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s,border-color .3s;}
+.col-card:hover .col-arrow{opacity:1;transform:translateY(0);border-color:var(--acid);color:var(--acid);}
+ 
+/* PRODUCTS */
+.products-sec{background:var(--bg);}
+.prod-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:48px;flex-wrap:wrap;gap:20px;}
+.filter-row{display:flex;gap:6px;}
+.ftab{padding:7px 18px;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:none;transition:all .25s;}
+.ftab.active,.ftab:hover{background:var(--acid);color:var(--bg);border-color:var(--acid);font-weight:500;}
+.prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+ 
+/* PRODUCT CARD */
+.pcard{background:var(--bg2);border:1px solid var(--border);position:relative;cursor:none;transition:border-color .3s,transform .3s;}
+.pcard:hover{border-color:var(--green);transform:translateY(-4px);}
+.pcard-img{position:relative;overflow:hidden;aspect-ratio:4/5;}
+.pcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.23,1,.32,1);}
+.pcard:hover .pcard-img img{transform:scale(1.06);}
+.pbadge{position:absolute;top:12px;left:12px;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;font-weight:500;}
+.pbadge.new{background:var(--acid);color:var(--bg);}
+.pbadge.sale{background:var(--red);color:#fff;}
+.pbadge.best{background:var(--green);color:var(--cream);}
+ 
+/* ─── REDESIGNED ATC BUTTON ─── */
+.atc-wrap{
+  position:absolute;bottom:0;left:0;right:0;
+  opacity:0;transform:translateY(100%);
+  transition:opacity .35s,transform .4s cubic-bezier(.23,1,.32,1);
+}
+.pcard:hover .atc-wrap{opacity:1;transform:translateY(0);}
+ 
+.atc-btn{
+  width:100%;height:48px;border:none;cursor:none;
+  background:rgba(13,20,16,.85);
+  backdrop-filter:blur(10px);
+  color:var(--cream);
+  font-family:'DM Sans',sans-serif;font-size:.63rem;letter-spacing:.25em;text-transform:uppercase;font-weight:500;
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  border-top:1px solid rgba(184,240,74,.25);
+  transition:background .3s;
+}
+/* animated left-border accent */
+.atc-btn::before{
+  content:'';
+  position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--acid);
+  transform:scaleY(0);transform-origin:bottom;
+  transition:transform .35s cubic-bezier(.23,1,.32,1);
+}
+.pcard:hover .atc-btn::before{transform:scaleY(1);}
+ 
+/* sweep fill on loading */
+.atc-fill{
+  position:absolute;left:0;top:0;bottom:0;width:0%;
+  background:var(--acid);
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+  z-index:1;
+}
+.atc-label{position:relative;z-index:2;transition:opacity .2s,color .3s;}
+.atc-icon{
+  position:relative;z-index:2;
+  width:22px;height:22px;
+  border:1px solid rgba(184,240,74,.4);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;color:var(--acid);
+  transition:opacity .2s,transform .3s,background .3s,border-color .3s;
+}
+.pcard:hover .atc-icon{background:rgba(184,240,74,.08);border-color:var(--acid);}
+.atc-check{
+  position:absolute;z-index:3;font-size:1.2rem;
+  opacity:0;transform:scale(.3) rotate(-30deg);
+  transition:opacity .3s .1s,transform .35s .1s;
+  color:var(--bg);
+}
+ 
+.atc-btn.loading .atc-fill{width:100%;}
+.atc-btn.loading .atc-label{opacity:0;}
+.atc-btn.loading .atc-icon{opacity:0;}
+ 
+.atc-btn.done .atc-fill{width:100%;}
+.atc-btn.done .atc-label{opacity:0;}
+.atc-btn.done .atc-icon{opacity:0;}
+.atc-btn.done .atc-check{opacity:1;transform:scale(1) rotate(0deg);}
+ 
+/* wishlist */
+.pwish{position:absolute;top:12px;right:12px;width:32px;height:32px;border:1px solid var(--border);background:rgba(13,20,16,.6);backdrop-filter:blur(6px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;cursor:none;opacity:0;transform:scale(.85);transition:opacity .3s,transform .3s,border-color .3s;}
+.pcard:hover .pwish{opacity:1;transform:scale(1);}
+.pwish.liked{border-color:var(--red);color:var(--red);}
+ 
+.pinfo{padding:18px 16px 20px;}
+.pname{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:.06em;color:var(--cream);margin-bottom:4px;}
+.pmat{font-size:.7rem;color:var(--muted);margin-bottom:12px;}
+.pprice-row{display:flex;align-items:center;gap:10px;}
+.pprice{font-size:.95rem;font-weight:500;color:var(--acid);}
+.pold{font-size:.8rem;color:var(--muted);text-decoration:line-through;}
+ 
+/* FEATURES */
+.feat-sec{background:var(--bg3);padding:80px 56px;}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:56px;}
+.feat-item{background:var(--bg2);padding:36px 28px;border-top:2px solid transparent;transition:border-color .3s;}
+.feat-item:hover{border-top-color:var(--acid);}
+.feat-icon{font-size:1.6rem;margin-bottom:18px;}
+.feat-name{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.06em;color:var(--cream);margin-bottom:8px;}
+.feat-desc{font-size:.75rem;color:var(--muted);line-height:1.7;}
+ 
+/* LOOKBOOK */
+.lb-sec{display:grid;grid-template-columns:1fr 1fr;min-height:580px;}
+.lb-img{position:relative;overflow:hidden;}
+.lb-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.7) brightness(.8);transition:filter .6s;}
+.lb-img:hover img{filter:saturate(.9) brightness(.9);}
+.lb-img-tag{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(13,20,16,.9),transparent);padding:32px;text-align:center;}
+.lb-img-tag p{font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;color:var(--cream);}
+.lb-content{background:var(--bg3);padding:72px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--border);}
+.lb-content .sec-title{margin-bottom:6px;}
+.lb-sub{font-family:'Playfair Display',serif;font-style:italic;font-size:1.5rem;color:var(--muted);margin-bottom:28px;}
+.lb-content p{font-size:.85rem;color:var(--muted);line-height:1.9;margin-bottom:40px;max-width:360px;}
+ 
+/* TESTIMONIALS */
+.test-sec{background:var(--bg);padding:100px 56px;}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px;}
+.test-card{background:var(--bg2);padding:36px;border:1px solid var(--border);position:relative;overflow:hidden;transition:border-color .3s;}
+.test-card:hover{border-color:var(--green);}
+.test-card::before{content:'\201C';position:absolute;top:-20px;right:24px;font-family:'Bebas Neue',sans-serif;font-size:8rem;color:var(--green);opacity:.2;line-height:1;}
+.test-stars{color:var(--acid);font-size:.9rem;letter-spacing:2px;margin-bottom:20px;}
+.test-text{font-size:.9rem;color:var(--cream);line-height:1.75;margin-bottom:24px;font-weight:300;}
+.test-author{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+ 
+/* NEWSLETTER */
+.nl-sec{background:var(--green);padding:80px 56px;text-align:center;position:relative;overflow:hidden;}
+.nl-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(184,240,74,.1),transparent 70%);}
+.nl-label{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(184,240,74,.7);display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;}
+.nl-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,4vw,3.5rem);color:var(--cream);margin-bottom:8px;letter-spacing:.06em;position:relative;}
+.nl-sub{font-size:.82rem;color:rgba(232,224,208,.6);margin-bottom:40px;position:relative;}
+.nl-form{display:flex;max-width:460px;margin:0 auto;position:relative;z-index:1;}
+.nl-input{flex:1;padding:14px 18px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-right:none;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.8rem;outline:none;}
+.nl-input::placeholder{color:rgba(232,224,208,.4);}
+.nl-btn{padding:14px 26px;background:var(--acid);color:var(--bg);border:none;cursor:none;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;transition:background .3s;}
+.nl-btn:hover{background:#d0f05a;}
+ 
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:64px 56px 36px;}
+.ft-grid{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:56px;margin-bottom:56px;}
+.ft-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.1em;color:var(--cream);margin-bottom:14px;display:block;}
+.ft-logo span{color:var(--acid);}
+.ft-desc{font-size:.78rem;color:var(--muted);line-height:1.8;max-width:210px;margin-bottom:24px;}
+.ft-socials{display:flex;gap:10px;}
+.ft-soc{width:34px;height:34px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:.85rem;transition:all .3s;}
+.ft-soc:hover{border-color:var(--acid);color:var(--acid);background:rgba(184,240,74,.06);}
+.ft-col h4{font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--cream);margin-bottom:18px;}
+.ft-col a{display:block;font-size:.78rem;color:var(--muted);text-decoration:none;margin-bottom:10px;transition:color .3s;}
+.ft-col a:hover{color:var(--acid);}
+.ft-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center;}
+.ft-bottom p{font-size:.68rem;color:var(--muted);}
+ 
+/* CART */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199;opacity:0;pointer-events:none;transition:opacity .4s;}
+.cart-overlay.open{opacity:1;pointer-events:all;}
+.cart-drawer{position:fixed;top:0;right:0;bottom:0;width:420px;background:var(--bg2);z-index:200;transform:translateX(100%);transition:transform .5s cubic-bezier(.23,1,.32,1);display:flex;flex-direction:column;border-left:1px solid var(--border);}
+.cart-drawer.open{transform:translateX(0);}
+.cart-head{padding:28px 32px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.cart-head h3{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.08em;}
+.cart-x{background:none;border:none;cursor:none;color:var(--muted);font-size:1.1rem;transition:color .3s;}
+.cart-x:hover{color:var(--acid);}
+.cart-body{flex:1;overflow-y:auto;padding:24px 32px;}
+.ci{display:flex;gap:14px;margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid var(--border);}
+.ci-img{width:68px;height:68px;object-fit:cover;border:1px solid var(--border);}
+.ci-info{flex:1;}
+.ci-name{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.06em;margin-bottom:4px;}
+.ci-price{font-size:.78rem;color:var(--acid);}
+.ci-rm{background:none;border:none;cursor:none;color:var(--muted);font-size:.68rem;text-decoration:underline;margin-top:8px;display:block;}
+.cart-foot{padding:24px 32px;border-top:1px solid var(--border);}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.cart-total-row span{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.cart-total-row strong{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--acid);}
+ 
+/* ─── REDESIGNED CHECKOUT BUTTON ─── */
+.cart-checkout-btn{
+  width:100%;padding:0;height:52px;
+  background:transparent;
+  border:1px solid var(--acid);
+  cursor:none;
+  font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;font-weight:600;
+  color:var(--acid);
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  transition:color .35s;
+}
+.cart-checkout-btn::before{
+  content:'';
+  position:absolute;inset:0;
+  background:var(--acid);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .45s cubic-bezier(.23,1,.32,1);
+  z-index:0;
+}
+.cart-checkout-btn:hover::before{transform:scaleX(1);}
+.cart-checkout-btn:hover{color:var(--bg);}
+.cart-checkout-btn span,.cart-checkout-btn svg{position:relative;z-index:1;}
+.cart-checkout-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .3s;}
+.cart-checkout-btn:hover svg{transform:translateX(4px);}
+ 
+.cart-empty-msg{text-align:center;padding:60px 0;color:var(--muted);font-size:.85rem;}
+ 
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--bg3);border:1px solid var(--green);border-left:3px solid var(--acid);color:var(--cream);padding:12px 26px;font-size:.72rem;letter-spacing:.1em;z-index:300;transition:transform .4s cubic-bezier(.23,1,.32,1);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+ 
+/* CHECKOUT MODAL */
+.checkout-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:400;opacity:0;pointer-events:none;transition:opacity .4s;display:flex;align-items:center;justify-content:center;}
+.checkout-modal-overlay.open{opacity:1;pointer-events:all;}
+.checkout-modal{background:var(--bg2);border:1px solid var(--border);border-top:2px solid var(--acid);width:100%;max-width:480px;padding:48px;position:relative;transform:translateY(20px);transition:transform .4s cubic-bezier(.23,1,.32,1);}
+.checkout-modal-overlay.open .checkout-modal{transform:translateY(0);}
+.checkout-modal h3{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.06em;margin-bottom:6px;}
+.checkout-modal .sub{font-size:.72rem;color:var(--muted);letter-spacing:.1em;margin-bottom:36px;}
+.form-group{margin-bottom:20px;}
+.form-group label{display:block;font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.form-group input{width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none;transition:border-color .3s;}
+.form-group input:focus{border-color:var(--acid);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.checkout-order-summary{background:rgba(0,0,0,.2);padding:16px;margin:24px 0;border-left:2px solid var(--acid);}
+.checkout-order-summary p{font-size:.72rem;color:var(--muted);margin-bottom:4px;}
+.checkout-order-summary strong{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--acid);}
+.checkout-submit{width:100%;padding:14px;background:var(--acid);color:var(--bg);border:none;cursor:none;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;margin-top:8px;transition:background .3s,transform .2s;}
+.checkout-submit:hover{background:#d0f05a;transform:translateY(-1px);}
+.checkout-close{position:absolute;top:20px;right:20px;background:none;border:none;cursor:none;color:var(--muted);font-size:1.1rem;transition:color .3s;}
+.checkout-close:hover{color:var(--acid);}
+ 
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.vis{opacity:1;transform:translateY(0);}
+ 
+@keyframes fup{to{opacity:1;transform:translateY(0);}}
+@keyframes slideLeft{from{opacity:0;transform:translate(40px,-50%)}to{opacity:1;transform:translate(0,-50%)}}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+</style>
+</head>
+<body>
+ 
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curRing"></div>
+<div class="toast" id="toast"></div>
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+ 
+<!-- CHECKOUT MODAL -->
+<div class="checkout-modal-overlay" id="checkoutModal">
+  <div class="checkout-modal">
+    <button class="checkout-close" onclick="closeCheckout()">✕</button>
+    <h3>Checkout</h3>
+    <p class="sub">Complete your order — White Glove delivery included.</p>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" placeholder="Ali"/></div>
+      <div class="form-group"><label>Last Name</label><input type="text" placeholder="Khan"/></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" placeholder="ali@example.com"/></div>
+    <div class="form-group"><label>Phone</label><input type="tel" placeholder="+92 300 0000000"/></div>
+    <div class="form-group"><label>Delivery Address</label><input type="text" placeholder="Street, City, Pakistan"/></div>
+    <div class="checkout-order-summary">
+      <p>Order Total</p>
+      <strong id="checkoutTotal">₨0</strong>
+    </div>
+    <button class="checkout-submit" onclick="placeOrder()">Place Order →</button>
+  </div>
+</div>
+ 
+<!-- CART -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <h3>Your Cart</h3>
+    <button class="cart-x" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"><div class="cart-empty-msg">Nothing here yet.</div></div>
+  <div class="cart-foot">
+    <div class="cart-total-row"><span>Total</span><strong id="cartTotal">₨0</strong></div>
+    <button class="cart-checkout-btn" onclick="openCheckout()">
+      <span>Proceed to Checkout</span>
+      <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+</div>
+ 
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">ARK<span>WOOD</span></a>
+  <ul class="nav-links">
+    <li><a href="#collections">Collections</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#lookbook">Studio</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cart-btn" onclick="openCart()">Cart <div class="cart-bubble" id="cartCount">0</div></button>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag"><span class="tag-dot"></span>AW Studio — Est. 2009</div>
+    <h1 class="hero-title">LIVE<br><span class="line2">IN</span><br><span class="accent">RAW</span><br><span class="line2">BEAUTY</span></h1>
+    <div class="hero-row">
+      <p class="hero-desc">Furniture born from the tension between raw material and refined craft. Built to outlast trends — and people.</p>
+      <div class="hero-cta">
+        <a href="#products" class="btn-acid">Shop Now</a>
+        <a href="#lookbook" class="btn-outline">The Studio</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-num">840+</div><div class="stat-label">Pieces Crafted</div></div>
+    <div><div class="stat-num">38</div><div class="stat-label">Countries</div></div>
+    <div><div class="stat-num">16yr</div><div class="stat-label">Warranty</div></div>
+    <div><div class="stat-num">100%</div><div class="stat-label">Reclaimed</div></div>
+  </div>
+  <div class="hero-img-float">
+    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=700&q=80" alt="Hero"/>
+    <div class="hero-img-label"><p>Featured</p><span>Kuro Lounge Chair</span></div>
+  </div>
+</section>
+ 
+<!-- MARQUEE -->
+<div class="mq-bar">
+  <div class="mq-inner" id="mqInner"></div>
+</div>
+ 
+<!-- COLLECTIONS -->
+<section class="sec collections" id="collections">
+  <div class="col-header reveal">
+    <div><p class="sec-label">Curated</p><h2 class="sec-title">COLLECTIONS</h2></div>
+    <a href="#products" class="btn-outline">View All</a>
+  </div>
+  <div class="col-grid reveal">
+    <div class="col-card"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=700&q=80" alt="Living"/><div class="col-body"><p class="col-cat">Living Room</p><h3 class="col-name">WABI SERIES</h3><p class="col-from">From ₨1,200</p></div><div class="col-arrow">↗</div></div>
+    <div class="col-card"><img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&q=80" alt="Bedroom"/><div class="col-body"><p class="col-cat">Bedroom</p><h3 class="col-name">SORA BED</h3><p class="col-from">From ₨890</p></div><div class="col-arrow">↗</div></div>
+    <div class="col-card"><img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=500&q=80" alt="Dining"/><div class="col-body"><p class="col-cat">Dining</p><h3 class="col-name">MONO TABLE</h3><p class="col-from">From ₨1,480</p></div><div class="col-arrow">↗</div></div>
+    <div class="col-card"><img src="https://images.unsplash.com/photo-1567538096621-38d2284b23ff?w=500&q=80" alt="Office"/><div class="col-body"><p class="col-cat">Office</p><h3 class="col-name">KURO DESK</h3><p class="col-from">From ₨740</p></div><div class="col-arrow">↗</div></div>
+  </div>
+</section>
+ 
+<!-- PRODUCTS -->
+<section class="sec products-sec" id="products">
+  <div class="prod-header reveal">
+    <div><p class="sec-label">Handpicked</p><h2 class="sec-title">FEATURED PIECES</h2></div>
+    <div class="filter-row" id="filterRow">
+      <button class="ftab active" data-f="all">All</button>
+      <button class="ftab" data-f="seating">Seating</button>
+      <button class="ftab" data-f="tables">Tables</button>
+      <button class="ftab" data-f="storage">Storage</button>
+      <button class="ftab" data-f="lighting">Lighting</button>
+    </div>
+  </div>
+  <div class="prod-grid" id="prodGrid"></div>
+</section>
+ 
+<!-- FEATURES -->
+<section class="feat-sec">
+  <div class="reveal"><p class="sec-label">Why Arkwood</p><h2 class="sec-title">BUILT DIFFERENT</h2></div>
+  <div class="feat-grid">
+    <div class="feat-item reveal"><div class="feat-icon">◈</div><p class="feat-name">Reclaimed Materials</p><p class="feat-desc">Every piece uses wood with a history. Sustainably reclaimed, ethically finished.</p></div>
+    <div class="feat-item reveal"><div class="feat-icon">✦</div><p class="feat-name">Hand Finished</p><p class="feat-desc">No two pieces are identical. Each bears the mark of its maker.</p></div>
+    <div class="feat-item reveal"><div class="feat-icon">⬡</div><p class="feat-name">16-Year Warranty</p><p class="feat-desc">We build for decades. Our guarantee backs every joint and surface.</p></div>
+    <div class="feat-item reveal"><div class="feat-icon">⊕</div><p class="feat-name">White Glove Install</p><p class="feat-desc">Our team places, levels, and finishes every delivery in your space.</p></div>
+  </div>
+</section>
+ 
+<!-- LOOKBOOK -->
+<div class="lb-sec" id="lookbook">
+  <div class="lb-img"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800&q=80" alt="Studio"/><div class="lb-img-tag"><p>"Where raw wood meets quiet intention"</p></div></div>
+  <div class="lb-content reveal">
+    <p class="sec-label">The Studio</p>
+    <h2 class="sec-title">THE ART OF</h2>
+    <p class="lb-sub">restraint.</p>
+    <p>Our atelier sits in a converted warehouse outside Oslo. Every piece begins as a sketch on newsprint, evolves through maquette, and ends only when the grain speaks the right language.</p>
+    <a href="#products" class="btn-acid">Enter the Studio</a>
+  </div>
+</div>
+ 
+<!-- TESTIMONIALS -->
+<section class="test-sec" id="contact">
+  <p class="sec-label">Stories</p>
+  <h2 class="sec-title reveal">WHAT CLIENTS SAY</h2>
+  <div class="test-grid">
+    <div class="test-card reveal"><div class="test-stars">★★★★★</div><p class="test-text">"The dining table we ordered has become the gravitational center of our home. It feels ancient and entirely new."</p><p class="test-author">— Amara S., Dubai</p></div>
+    <div class="test-card reveal"><div class="test-stars">★★★★★</div><p class="test-text">"Exceptional craft and a delivery experience that made me feel like the only customer. Remarkable."</p><p class="test-author">— James W., London</p></div>
+    <div class="test-card reveal"><div class="test-stars">★★★★★</div><p class="test-text">"Arkwood pieces don't just fill a room — they redefine what the room is for."</p><p class="test-author">— Nadia R., Paris</p></div>
+  </div>
+</section>
+ 
+<!-- NEWSLETTER -->
+<div class="nl-sec reveal">
+  <p class="nl-label">Stay Close</p>
+  <h2 class="nl-title">THE ARKWOOD EDIT</h2>
+  <p class="nl-sub">New arrivals, studio notes, and invitations — delivered monthly.</p>
+  <div class="nl-form">
+    <input class="nl-input" type="email" placeholder="your@email.com"/>
+    <button class="nl-btn" onclick="showToast('You\'re on the list.')">Subscribe</button>
+  </div>
+</div>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="ft-grid">
+    <div><span class="ft-logo">ARK<span>WOOD</span></span><p class="ft-desc">A furniture studio devoted to the quiet power of reclaimed materials and honest craft.</p><div class="ft-socials"><a href="#" class="ft-soc">𝕏</a><a href="#" class="ft-soc">in</a><a href="#" class="ft-soc">𝔽</a><a href="#" class="ft-soc">◉</a></div></div>
+    <div class="ft-col"><h4>Collections</h4><a href="#">Living</a><a href="#">Bedroom</a><a href="#">Dining</a><a href="#">Office</a><a href="#">Outdoor</a></div>
+    <div class="ft-col"><h4>Studio</h4><a href="#">Our Story</a><a href="#">Process</a><a href="#">Sustainability</a><a href="#">Press</a><a href="#">Careers</a></div>
+    <div class="ft-col"><h4>Support</h4><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Care Guide</a><a href="#">FAQ</a><a href="#">Contact</a></div>
+  </div>
+  <div class="ft-bottom"><p>© 2025 Arkwood Studio. All rights reserved.</p><p>Privacy · Terms</p></div>
+</footer>
+ 
+<script>
+/* CURSOR */
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function a(){cur.style.transform=`translate(${mx-4}px,${my-4}px)`;rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.transform=`translate(${rx-16}px,${ry-16}px)`;requestAnimationFrame(a);})();
+ 
+/* NAV */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+ 
+/* MARQUEE */
+const mqItems=['Reclaimed Wood','Honest Craft','Built to Last','Oslo Studio','Sustainable Materials','Bespoke Design'];
+const mq=document.getElementById('mqInner');
+mq.innerHTML=[...mqItems,...mqItems].map(t=>`<span class="mq-item">${t} <span class="mq-sep">◆</span></span>`).join('');
+ 
+/* DATA — prices in PKR */
+const products=[
+  {id:1,name:'Kuro Lounge Chair',mat:'Black Oak & Leather',price:359000,old:442000,badge:'new',cat:'seating',img:'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&q=80'},
+  {id:2,name:'Hara Coffee Table',mat:'Solid Ash Slab',price:234000,old:null,badge:null,cat:'tables',img:'https://images.unsplash.com/photo-1549187774-b4e9b0445b41?w=400&q=80'},
+  {id:3,name:'Mori Bookcase',mat:'Reclaimed Walnut',price:484000,old:554000,badge:'sale',cat:'storage',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},
+  {id:4,name:'Tsuki Floor Lamp',mat:'Brass & Basalt',price:173000,old:null,badge:null,cat:'lighting',img:'https://images.unsplash.com/photo-1513506003901-1e6a35e90f62?w=400&q=80'},
+  {id:5,name:'Nami Sofa',mat:'Boucle & Steel',price:890000,old:null,badge:'best',cat:'seating',img:'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=400&q=80'},
+  {id:6,name:'Ishi Dining Table',mat:'Marble & Blackened Steel',price:668000,old:807000,badge:'sale',cat:'tables',img:'https://images.unsplash.com/photo-1615066390971-03e4e1c36ddf?w=400&q=80'},
+  {id:7,name:'Kage Wardrobe',mat:'Smoked Larch',price:793000,old:null,badge:'new',cat:'storage',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},
+  {id:8,name:'En Pendant Lamp',mat:'Washi Paper & Iron',price:106000,old:null,badge:null,cat:'lighting',img:'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&q=80'},
+];
+ 
+let cart=[],likes=new Set(),curFilter='all';
+ 
+function fmt(n){return'₨'+n.toLocaleString('en-PK');}
+ 
+function badgeHtml(b){if(!b)return'';const cls={new:'new',sale:'sale',best:'best'}[b];const label={new:'New',sale:'Sale',best:'Bestseller'}[b];return`<span class="pbadge ${cls}">${label}</span>`;}
+ 
+function renderProds(f){
+  const grid=document.getElementById('prodGrid');
+  const list=f==='all'?products:products.filter(p=>p.cat===f);
+  grid.innerHTML=list.map(p=>`
+    <div class="pcard reveal">
+      <div class="pcard-img">
+        <img src="${p.img}" alt="${p.name}" loading="lazy"/>
+        ${badgeHtml(p.badge)}
+        <button class="pwish${likes.has(p.id)?' liked':''}" onclick="toggleLike(${p.id})">${likes.has(p.id)?'♥':'♡'}</button>
+        <div class="atc-wrap">
+          <button class="atc-btn" id="atc-${p.id}" onclick="atcClick(${p.id})">
+            <div class="atc-fill"></div>
+            <span class="atc-icon">＋</span>
+            <span class="atc-label">Add to Cart</span>
+            <span class="atc-check">✓</span>
+          </button>
+        </div>
+      </div>
+      <div class="pinfo">
+        <p class="pname">${p.name}</p>
+        <p class="pmat">${p.mat}</p>
+        <div class="pprice-row">
+          <span class="pprice">${fmt(p.price)}</span>
+          ${p.old?`<span class="pold">${fmt(p.old)}</span>`:''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+ 
+/* ANIMATED ATC */
+function atcClick(id){
+  const btn=document.getElementById(`atc-${id}`);
+  if(!btn||btn.classList.contains('loading')||btn.classList.contains('done'))return;
+  btn.classList.add('loading');
+  setTimeout(()=>{
+    btn.classList.add('done');
+    addToCart(id);
+    setTimeout(()=>btn.classList.remove('loading','done'),2400);
+  },680);
+}
+ 
+function addToCart(id){
+  const p=products.find(x=>x.id===id);
+  const ex=cart.find(x=>x.id===id);
+  if(ex)ex.qty++;else cart.push({...p,qty:1});
+  updateCart();
+  showToast(`${p.name} — added to cart`);
+}
+function removeFromCart(id){cart=cart.filter(x=>x.id!==id);updateCart();}
+function updateCart(){
+  document.getElementById('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0);
+  const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+  document.getElementById('cartTotal').textContent=fmt(total);
+  document.getElementById('checkoutTotal').textContent=fmt(total);
+  const body=document.getElementById('cartBody');
+  if(!cart.length){body.innerHTML='<div class="cart-empty-msg">Nothing here yet.</div>';return;}
+  body.innerHTML=cart.map(p=>`<div class="ci"><img src="${p.img}" class="ci-img"/><div class="ci-info"><p class="ci-name">${p.name}${p.qty>1?` ×${p.qty}`:''}</p><p class="ci-price">${fmt(p.price*p.qty)}</p><button class="ci-rm" onclick="removeFromCart(${p.id})">Remove</button></div></div>`).join('');
+}
+ 
+function toggleLike(id){likes.has(id)?likes.delete(id):likes.add(id);renderProds(curFilter);}
+function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('cartOverlay').classList.add('open');}
+function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');}
+ 
+function openCheckout(){
+  if(!cart.length){showToast('Your cart is empty.');return;}
+  closeCart();
+  document.getElementById('checkoutModal').classList.add('open');
+}
+function closeCheckout(){document.getElementById('checkoutModal').classList.remove('open');}
+function placeOrder(){
+  showToast('Order placed! We\'ll be in touch soon.');
+  cart=[];
+  updateCart();
+  closeCheckout();
+}
+ 
+let toastT;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+ 
+document.getElementById('filterRow').addEventListener('click',e=>{
+  const t=e.target.closest('.ftab');if(!t)return;
+  document.querySelectorAll('.ftab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');curFilter=t.dataset.f;renderProds(curFilter);
+});
+ 
+function observeReveal(){
+  const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}}),{threshold:.1});
+  document.querySelectorAll('.reveal:not(.vis)').forEach(el=>obs.observe(el));
+}
+ 
+renderProds('all');
+observeReveal();
+</script>
+</body>
+</html>
